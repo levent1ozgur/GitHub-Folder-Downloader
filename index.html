@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GitHub Folder Downloader: Download Specific Files from GitHub Repositories</title>
+  <meta name="description" content="Easily download specific files and folders from GitHub repositories without cloning. Select files, create custom ZIP archives, and bypass GitHub's download limitations.">
+  <meta name="keywords" content="github downloader, download github folder, github file selector, repository downloader, github zip, selective download, github tool, download specific files, github api, repository files">
+  <meta name="author" content="Levent Özgür">
+  <link rel="canonical" href="https://githubfolderdownloader.netlify.app/">
+  <link rel="shortcut icon" type="image/png" href="icon/favicon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://githubfolderdownloader.netlify.app/">
+  <meta property="og:title" content="GitHub Folder Downloader: Download Specific Files from GitHub Repositories">
+  <meta property="og:description" content="Easily download specific files and folders from GitHub repositories without cloning. Select files, create custom ZIP archives.">
+  <meta property="og:image" content="icon/favicon.png">
+
+  <meta http-equiv="Content-Security-Policy" content="
+default-src 'self';
+script-src 'self' https://cdnjs.cloudflare.com blob:;
+worker-src blob:;
+connect-src https://api.github.com https://raw.githubusercontent.com;
+style-src 'self' 'unsafe-inline';
+object-src 'none';
+base-uri 'none';
+">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #18181b;
+      --panel: #18181b;
+      --border: #991f36;
+      --text: #f1f0ef;
+      --dim: #a1a1aa;
+      --error: #ef4444;
+      --success: #991f36;
+      --info: #ec4899;
+    }
+
+    /* ===== BASE ===== */
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Courier New", Courier, monospace;
+      min-height: 100vh;
+      padding: 16px;
+      line-height: 1.4;
+    }
+
+    /* CRT scanline effect (subtle) */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(to bottom,
+          rgba(0, 255, 0, 0.04),
+          rgba(0, 255, 0, 0.04) 1px,
+          transparent 1px,
+          transparent 3px);
+    }
+
+    /* ===== CONTAINER ===== */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--panel);
+      border: 2px solid var(--border);
+      padding: 20px;
+    }
+
+    /* ===== HEADER ===== */
+    h2 {
+      text-align: center;
+      margin-bottom: 16px;
+      font-size: 20px;
+      font-weight: normal;
+      letter-spacing: 1px;
+    }
+
+    h2::before {
+      content: "== ";
+    }
+
+    h2::after {
+      content: " ==";
+    }
+
+    /* ===== INPUTS ===== */
+    input[type="text"],
+    input[type="password"],
+    input#githubUrl,
+    input#tokenInput {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      margin: 8px 0;
+    }
+
+    input::placeholder {
+      color: var(--dim);
+    }
+
+    input:focus {
+      outline: none;
+      background: #001100;
+    }
+
+    /* ===== BUTTONS ===== */
+    button {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      font-family: inherit;
+      font-size: 14px;
+      cursor: pointer;
+      margin-top: 8px;
+      text-transform: uppercase;
+    }
+
+    button:hover {
+      background: #001a00;
+    }
+
+    button:active {
+      background: #003300;
+    }
+
+    button:disabled {
+      color: var(--dim);
+      border-color: var(--dim);
+      cursor: not-allowed;
+    }
+
+    button.secondary {
+      background: var(--bg);
+      border: 1px dashed var(--border);
+    }
+
+    /* ===== RATE LIMIT INDICATOR ===== */
+    .rate-limit {
+      margin-top: 10px;
+      padding: 6px 8px;
+      border: 1px dashed var(--border);
+      font-size: 12px;
+      color: var(--dim);
+    }
+
+    .rate-limit.ok {
+      color: var(--success);
+      border-color: var(--success);
+    }
+
+    .rate-limit.warn {
+      color: #ffaa00;
+      border-color: #ffaa00;
+    }
+
+    .rate-limit.error {
+      color: var(--error);
+      border-color: var(--error);
+    }
+
+    /* ===== ACTION BAR ===== */
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin: 14px 0;
+      flex-wrap: wrap;
+    }
+
+    /* ===== FILE TREE ===== */
+    .file-tree {
+      display: none;
+      margin-top: 16px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      max-height: 400px;
+      overflow-y: auto;
+      font-size: 13px;
+    }
+
+    /* Scrollbar (retro minimal) */
+    .file-tree::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .file-tree::-webkit-scrollbar-thumb {
+      background: var(--border);
+    }
+
+    /* ===== FOLDERS ===== */
+    .folder {
+      margin-left: 16px;
+    }
+
+    .folder-header {
+      cursor: pointer;
+      user-select: none;
+      margin: 4px 0;
+    }
+
+    .folder-header span {
+      color: var(--text);
+    }
+
+    /* ===== FILES ===== */
+    label {
+      display: block;
+      cursor: pointer;
+      margin-left: 8px;
+    }
+
+    label:hover {
+      background: #001100;
+    }
+
+    /* ===== CHECKBOXES ===== */
+    input[type="checkbox"] {
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border: 1px solid var(--border);
+      margin-right: 6px;
+      vertical-align: middle;
+      position: relative;
+    }
+
+    input[type="checkbox"]:checked::after {
+      content: "X";
+      position: absolute;
+      top: -2px;
+      left: 2px;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    /* ===== PROGRESS ===== */
+    .progress {
+      display: none;
+      margin: 16px 0;
+      height: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--border);
+    }
+
+    /* ===== STATUS MESSAGES ===== */
+    .status {
+      display: none;
+      margin-top: 12px;
+      padding: 8px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .status.info {
+      color: var(--info);
+      border-color: var(--info);
+    }
+
+    .status.success {
+      color: var(--success);
+      border-color: var(--success);
+    }
+
+    .status.error {
+      color: var(--error);
+      border-color: var(--error);
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem 0;
+      color: var(--text);
+      margin-top: 3rem;
+    }
+
+    footer a {
+      color: var(--text);
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* ===== MOBILE ===== */
+    @media (max-width: 600px) {
+      body {
+        padding: 8px;
+      }
+
+      .container {
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <h2>📦 GitHub Folder Downloader</h2>
+
+    <div class="url-box">
+      <label for="urlInput">GitHub folder URL</label>
+      <input id="githubUrl" placeholder="https://github.com/user/repo/tree/branch/path/to/folder">
+      <div>
+
+        <div class="token-box">
+          <label for="tokenInput">Optional GitHub Token</label>
+          <input type="password" id="tokenInput" placeholder="ghp_********" autocomplete="off">
+          <div class="token-note">
+            • Increases rate limit to 5,000 req/hr<br>
+            • Used only in your browser<br>
+            • Never stored or logged<br>
+            • Sent only to api.github.com
+          </div>
+        </div>
+
+        <button class="secondary" id="clearTokenBtn">Clear Token</button>
+        <button id="fetchBtn">Fetch Files</button>
+        <div id="rateLimit" class="rate-limit">
+          Rate limit: unknown
+        </div>
+
+        <div class="actions">
+          <button class="secondary" id="selectAllBtn">Select all</button>
+          <button class="secondary" id="selectNoneBtn">Select none</button>
+        </div>
+
+        <div class="file-tree" id="fileTree"></div>
+
+        <button id="downloadBtn" disabled>Download Selected</button>
+
+        <div class="progress" id="progress">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="status" id="status"></div>
+
+      </div>
+      <footer>
+        <p>© 2026 <a href="https://githubfolderdownloader.netlify.app/" target="_blank">GitHub Folder Downloader</a> by
+          <a href="https://github.com/levent1ozgur" target="_blank">Levent Özgür</a>.
+        </p>
+      </footer>
+      <script src="js/zip-full.min.js"></script>
+      <script src="js/app.js"></script>
+</body>
+
+</html>
