@@ -36,12 +36,8 @@ base-uri 'none';
     :root {
       --bg: #18181b;
       --panel: #18181b;
-      --border: #991f36;
+      --red: #991f36;
       --text: #f1f0ef;
-      --dim: #a1a1aa;
-      --error: #ef4444;
-      --success: #991f36;
-      --info: #ec4899;
     }
 
     /* ===== BASE ===== */
@@ -72,7 +68,7 @@ base-uri 'none';
       max-width: 900px;
       margin: 0 auto;
       background: var(--panel);
-      border: 2px solid var(--border);
+      border: 2px solid var(--red);
       padding: 20px;
     }
 
@@ -101,7 +97,7 @@ base-uri 'none';
       width: 100%;
       background: var(--bg);
       color: var(--text);
-      border: 1px solid var(--border);
+      border: 1px solid var(--red);
       padding: 8px;
       font-family: inherit;
       font-size: 14px;
@@ -109,7 +105,7 @@ base-uri 'none';
     }
 
     input::placeholder {
-      color: var(--dim);
+      color: var(--text);
     }
 
     input:focus {
@@ -121,7 +117,7 @@ base-uri 'none';
     button {
       background: var(--bg);
       color: var(--text);
-      border: 1px solid var(--border);
+      border: 1px solid var(--red);
       padding: 8px 12px;
       font-family: inherit;
       font-size: 14px;
@@ -139,28 +135,28 @@ base-uri 'none';
     }
 
     button:disabled {
-      color: var(--dim);
-      border-color: var(--dim);
+      color: var(--text);
+      border-color: var(--text);
       cursor: not-allowed;
     }
 
     button.secondary {
       background: var(--bg);
-      border: 1px dashed var(--border);
+      border: 1px dashed var(--red);
     }
 
     /* ===== RATE LIMIT INDICATOR ===== */
     .rate-limit {
       margin-top: 10px;
       padding: 6px 8px;
-      border: 1px dashed var(--border);
+      border: 1px dashed var(--red);
       font-size: 12px;
-      color: var(--dim);
+      color: var(--text);
     }
 
     .rate-limit.ok {
-      color: var(--success);
-      border-color: var(--success);
+      color: var(--text);
+      border-color: var(--text);
     }
 
     .rate-limit.warn {
@@ -169,8 +165,8 @@ base-uri 'none';
     }
 
     .rate-limit.error {
-      color: var(--error);
-      border-color: var(--error);
+      color: var(--text);
+      border-color: var(--text);
     }
 
     /* ===== ACTION BAR ===== */
@@ -186,7 +182,7 @@ base-uri 'none';
       display: none;
       margin-top: 16px;
       padding: 12px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--red);
       max-height: 400px;
       overflow-y: auto;
       font-size: 13px;
@@ -198,7 +194,7 @@ base-uri 'none';
     }
 
     .file-tree::-webkit-scrollbar-thumb {
-      background: var(--border);
+      background: var(--red);
     }
 
     /* ===== FOLDERS ===== */
@@ -232,7 +228,7 @@ base-uri 'none';
       appearance: none;
       width: 12px;
       height: 12px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--red);
       margin-right: 6px;
       vertical-align: middle;
       position: relative;
@@ -252,13 +248,13 @@ base-uri 'none';
       display: none;
       margin: 16px 0;
       height: 16px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--red);
     }
 
     .progress-bar {
       height: 100%;
       width: 0%;
-      background: var(--border);
+      background: var(--red);
     }
 
     /* ===== STATUS MESSAGES ===== */
@@ -266,30 +262,30 @@ base-uri 'none';
       display: none;
       margin-top: 12px;
       padding: 8px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--red);
       font-size: 13px;
     }
 
     .status.info {
-      color: var(--info);
-      border-color: var(--info);
+      color: var(--text);
+      border-color: var(--text);
     }
 
     .status.success {
-      color: var(--success);
-      border-color: var(--success);
+      color: var(--text);
+      border-color: var(--text);
     }
 
     .status.error {
-      color: var(--error);
-      border-color: var(--error);
+      color: var(--text);
+      border-color: var(--text);
     }
 
     /* ===== INFO SECTION ===== */
     .info-section {
       margin-top: 32px;
       padding: 16px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--red);
       font-size: 13px;
       line-height: 1.6;
     }
@@ -306,7 +302,7 @@ base-uri 'none';
     .info-section h4 {
       margin-top: 16px;
       margin-bottom: 6px;
-      color: var(--success);
+      color: var(--red);
     }
 
     .info-section ul,
@@ -319,19 +315,19 @@ base-uri 'none';
     }
 
     .info-section .intro {
-      color: var(--dim);
+      color: var(--text);
       margin-bottom: 10px;
     }
 
     .info-section .note {
       margin-top: 8px;
-      color: var(--dim);
+      color: var(--text);
       font-size: 12px;
     }
 
     .code-block {
       background: #001100;
-      border: 1px dashed var(--border);
+      border: 1px dashed var(--red);
       padding: 8px;
       margin: 8px 0;
       overflow-x: auto;
@@ -348,9 +344,11 @@ base-uri 'none';
 
     footer a {
       color: var(--text);
+      text-decoration: none;
     }
 
     footer a:hover {
+      color: var(--red);
       text-decoration: underline;
     }
 
