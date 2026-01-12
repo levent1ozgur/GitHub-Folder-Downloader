@@ -1,4 +1,4 @@
-# GitHub Folder Downloader
+# Github Selective Download
 
 A lightweight web tool for selectively downloading files and folders from GitHub repositories without cloning the entire repo.
 
